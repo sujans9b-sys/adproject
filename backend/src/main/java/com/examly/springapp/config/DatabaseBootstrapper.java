@@ -14,6 +14,12 @@ public class DatabaseBootstrapper {
     private static final int MYSQL_PORT = 3306;
 
     public static void ensureDatabaseAvailable() {
+        String configuredUrl = System.getenv("SPRING_DATASOURCE_URL");
+        if (configuredUrl != null && !configuredUrl.isBlank()) {
+            logger.info("External datasource URL configured via environment variable. Skipping local MySQL check.");
+            return;
+        }
+
         if (isPortReachable("127.0.0.1", MYSQL_PORT, 800)) {
             logger.info("Database service is online and accepting connections on port {}", MYSQL_PORT);
             return;

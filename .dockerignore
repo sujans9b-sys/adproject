@@ -1,0 +1,11 @@
+.git
+.github
+.vscode
+backend/target
+backend/bin
+frontend/node_modules
+frontend/dist
+*.pdf
+*.html
+*.md
+*.txt
