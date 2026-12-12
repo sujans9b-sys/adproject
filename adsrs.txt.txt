@@ -1,0 +1,764 @@
+Software Requirements Specification (SRS)
+School Timetable and Attendance Management System
+
+
+
+1. Introduction
+1.1 Purpose
+The purpose of this SRS document is to define the comprehensive requirements for the School Timetable and Attendance Management System. This system will automate conflict-free timetable generation, track student and staff attendance via biometric devices, manage staff leave with automatic substitution, and provide MIS reports and parent notifications for K-12 school management.
+1.2 Scope
+The system enables schools to automate timetable generation with clash detection, process biometric attendance in real time, manage staff leave with substitution assignment, and communicate with parents through SMS and mobile app. Key functionalities include:
+• Student and staff authentication with role-based access
+• Constraint-based automated timetable generation with clash detection
+• Biometric and RFID attendance capture with real-time synchronisation
+• Staff leave management with automatic substitution suggestion workflow
+• Parent SMS and push notifications for student absences
+• Below-75% attendance alert and formal parent intimation
+• Holiday calendar and working day configuration
+• DISE/UDISE MIS report generation
+• Analytics for attendance trends and teacher workload
+• Mobile parent portal for attendance and progress viewing
+1.3 Definitions, Acronyms, and Abbreviations
+• JWT: JSON Web Token
+• RFID: Radio Frequency Identification
+• BLE: Bluetooth Low Energy
+• MIS: Management Information System
+• DISE: District Information System for Education
+• UDISE: Unified DISE - unified government education data system
+• OTP: One-Time Password
+• RBAC: Role-Based Access Control
+• KRA: Key Result Area
+• SRS: Software Requirements Specification
+1.4 References
+• IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements Specifications
+• Spring Boot Security Documentation
+• React.js Documentation
+• DISE and UDISE Data Reporting Guidelines
+• RTE Act Attendance Compliance Requirements
+1.5 Overview
+Covers all requirements for the School Timetable and Attendance Management System with role-based security and comprehensive school attendance and timetable management.
+2. Overall Description
+2.1 Product Perspective
+Spring Boot backend + React.js frontend + JWT authentication + JPA database operations for school attendance and timetable.
+2.2 Product Functions
+• Student and staff registration with biometric device linking
+• Automated constraint-based timetable with clash detection and version control
+• Biometric attendance capture with real-time sync and manual override
+• Staff leave application with substitution suggestion workflow
+• Parent portal with SMS and push notifications for absences
+• Below-75% threshold alerts with formal parent intimation process
+• Holiday calendar configuration and working day computation
+• DISE/UDISE-compliant MIS reports for government submission
+• Attendance trend analytics and teacher workload distribution
+• Admin panel for school configuration and compliance management
+2.3 User Classes and Characteristics
+• System Administrator: Full access, school configuration, and compliance oversight
+• Student: Own attendance record and personal timetable viewing only
+• Teacher: Class attendance marking, own timetable viewing, and leave application
+• Parent: Child attendance calendar and school announcements - read-only access
+• Class Teacher: Class attendance management with override capability
+• Principal: Full timetable access, leave approvals, MIS reports, and analytics
+2.4 Operating Environment
+• Server: Spring Boot 3.x with Spring Security (Java 17+)
+• Database: JPA-compatible relational database with school attendance and timetable management schema
+• Frontend: React.js with authentication components (port 8081)
+• Backend: Spring Boot with Spring Security REST APIs (port 8080)
+• Authentication: JWT-based with role-specific token claims and expiry
+• Testing: JUnit 5 for backend, React Testing Library for frontend
+• Deployment: Docker containerised on cloud (AWS, Azure, or GCP)
+2.5 Design and Implementation Constraints
+• Spring Security + JWT on all attendance and timetable endpoints
+• Name: alphabetic only; Phone: exactly 10 digits
+• Timetable generation must detect and reject all teacher double-booking conflicts
+• Biometric device SDK integration required for real-time attendance capture
+• Attendance override requires class teacher role and mandatory reason documentation
+• Below-75% attendance triggers must fire within 24 hours of threshold breach
+2.6 User Documentation
+• Teacher timetable and attendance management guide
+• Parent mobile app setup and notification configuration guide
+• Administrator MIS reporting and school configuration guide
+• Biometric device installation and SDK integration guide
+
+
+2.7 Assumptions and Dependencies
+• Biometric fingerprint and RFID devices at school entry points and classrooms
+• SMS gateway for parent absence notifications and OTP delivery
+• Email service for teacher leave notifications and management reports
+• DISE and UDISE export format specifications for government submissions
+3. Specific Requirements
+3.1 External Interfaces
+3.1.1 User Interfaces
+• Landing Page: School overview with role-based login options
+• Timetable Grid: Class and teacher timetable with PDF export
+• Attendance Dashboard: Daily class-wise absent list and trends
+• Biometric Monitor: Device status, connectivity, and sync dashboard
+• Leave Management: Application, approval, and substitution assignment panel
+• Parent Portal: Child attendance calendar and school announcements
+• Admin Panel: User management, school configuration, and MIS reports
+3.1.2 Hardware Interfaces
+• Document scanner for physical document digitisation
+• Digital signature pad for contract and form signing
+• Barcode/QR scanner for item and record identification
+3.1.3 Software Interfaces
+• Secured JWT REST API for all protected endpoints
+• Email service (SMTP/SendGrid) for notifications and alerts
+• SMS gateway for critical alerts and OTP delivery
+• Document storage service for file upload, versioning, retrieval
+3.1.4 Communication Interfaces
+• HTTPS with TLS 1.3 for all client-server communications
+• JSON with security headers (CORS, CSP, X-Frame-Options) on all responses
+• JWT HMAC-SHA256 signature verification on every API request
+• WebSocket for real-time notifications and live dashboard updates
+3.2 Functional Requirements
+
+User Authentication and Access Management
+
+FR1: Comprehensive User Registration and Authentication System
+Description: The system shall provide school-specific registration capturing teacher qualifications, student details, and parent mobile numbers for secure access.
+Detailed Requirements:
+• Registration captures name, employee or admission number, email, role, class assignment, and mobile number
+• Teacher registration validates employee ID against school HR records before account activation
+• Student registration links parent mobile numbers for SMS and push notification delivery
+• Biometric device ID linked to student or teacher profile during the onboarding process
+• Account activation uses email OTP for staff accounts and mobile OTP for parent accounts
+• Multi-role support handles student, teacher, parent, class teacher, principal, and admin accounts
+• Password security enforces minimum 8 characters with uppercase, lowercase, digit, and special character
+• Account recovery available via email or mobile OTP depending on registered account type
+• Profile management allows post-registration updates with full chronological change audit trail
+• Security logging captures every authentication event with IP address, device, and timestamp
+
+FR2: Secure Authentication and Session Management
+Description: The system shall implement secure sessions appropriate for shared school computer environments.
+Detailed Requirements:
+• JWT tokens: 8 hours for students and parents, 12 hours for teachers, 24 hours for admin
+• Automatic logout after 30 minutes of inactivity to protect unattended shared lab computers
+• Device recognition requires additional verification for access from unrecognised workstations
+• Progressive lockout: 15, 30, and 1440 minutes after 5, 10, and 15 failed login attempts
+• Biometric workstation supports fingerprint-based login for teachers on school premises
+• Google Workspace SSO integration for institutional accounts on school-managed devices
+• Emergency access override available for principal during critical system maintenance periods
+• Parent app session limited to one active device per account to prevent credential sharing
+• All session events logged with timestamp and device for safeguarding compliance purposes
+• Audit trail covers all attendance modifications for regulatory and parental dispute resolution
+
+FR3: Role-Based Access Control
+Description: The system shall enforce role-appropriate access across all school management functions.
+Detailed Requirements:
+• Student role: own timetable and attendance history only - no access to any other student's data
+• Teacher role: class attendance marking, own timetable viewing, own leave applications
+• Parent role: assigned child's attendance calendar and school announcements - strictly read-only
+• Class Teacher role: class attendance with override capability and substitution coordination
+• Principal role: all timetables, leave approvals, analytics, and MIS report generation
+• Admin role: complete system access including user management and school configuration
+• Timetable modification functions locked between official revision windows to prevent interference
+• Attendance data immutable after 30-day freeze period except with principal written authorisation
+• All access events logged with user identity, role, resource accessed, and timestamp
+• Cross-student data access strictly prevented at the database query and API service level
+
+
+Timetable and Attendance Management
+
+FR4: Automated Constraint-Based Timetable Generation System
+Description: The system shall generate conflict-free timetables using constraint satisfaction with manual override capability.
+Detailed Requirements:
+• Subject-teacher mapping with periods-per-week configured per class section for each academic term
+• Room capacity and specialist lab availability enforced as hard constraints in the generation algorithm
+• Clash detection ensures no teacher is assigned to two simultaneous classes in any generated timetable
+• Teacher preference soft constraints (morning or afternoon preference) are factored where feasible
+• Manual override provides real-time clash highlighting in the editor for custom slot adjustments
+• Version control saves complete timetable history with rollback capability to any previous version
+• Substitute teacher auto-suggestion identifies teachers with free periods matching absent teacher's slots
+• Timetable PDF export formatted for printing and classroom wall display distribution
+• Holiday calendar integrated to exclude non-working days from attendance percentage denominators
+• Effectiveness analytics track free period ratio, teacher utilisation, and workload distribution
+
+FR5: Biometric Attendance Capture and Synchronisation System
+Description: The system shall capture and process attendance through biometric devices with real-time server sync.
+Detailed Requirements:
+• Fingerprint or RFID tap at device generates an attendance event transmitted within 3 seconds
+• Real-time sync posts each device event to the central attendance database on every tap
+• Late arrival automatically flagged when tap occurs after the configurable late-cutoff time per period
+• Manual override by class teacher requires mandatory written reason and is logged with full attribution
+• Device health monitoring panel displays battery level, connectivity, and last successful sync time
+• Offline buffering stores up to 500 tap events locally when network connectivity is unavailable
+• Background synchronisation uploads all buffered records within 60 seconds of connectivity restoration
+• Multi-device support for school gate entry, class-level readers, and examination hall devices
+• Attendance heat map visualises absence patterns by day of week, week, and class section
+• Absence SMS dispatched to parent within 15 minutes of marking a student absent for the day
+
+FR6: Staff Leave Management and Substitution Workflow System
+Description: The system shall manage teacher leave with automatic substitution to ensure uninterrupted instruction.
+Detailed Requirements:
+• Leave form captures type (CL/SL/PL/OD), date range, reason, and emergency contact number
+• Principal approval workflow with optional delegation to vice-principal during extended absence
+• Substitution engine queries teachers with free periods matching the absent teacher's assigned slots
+• Suggested substitute presented to principal for confirmation before finalisation and notification
+• Substitute notification dispatched via SMS and in-app to the assigned teacher immediately on confirmation
+• Comp-off credit tracking records substitute duties performed for compensatory leave calculation
+• Leave balance ledger updated in real time on leave approval and return-from-leave confirmation
+• Half-day leave supported with period-specific substitution requirements for each half of the day
+• Medical leave requires supporting document upload for certification within 48 hours of application
+• Annual leave summary generated per teacher for HR records and earned leave encashment calculation
+
+FR7: Parent Notification and Communication Portal System
+Description: The system shall keep parents informed about attendance and school events through multiple channels.
+Detailed Requirements:
+• Real-time SMS dispatched within 15 minutes of marking a student absent for any school session
+• App push notification sent to the parent's registered device for every absent session recorded
+• Parent portal displays attendance calendar with colour-coded daily status per enrolled child
+• Below-75% attendance alert triggers a formal notification requiring parent acknowledgement in app
+• Parent-teacher meeting scheduling available through the portal with slot booking confirmation
+• School announcements published to parent portal with simultaneous SMS broadcast to all parents
+• Annual progress report available for PDF download from the parent portal at term end
+• Parent query submission through portal with committed 48-hour response from class teacher
+• Multi-child support allows a single parent account to switch between siblings with one tap
+• Notification frequency control prevents repeated alert fatigue for chronic absenteeism cases
+
+
+MIS Reporting, Analytics, and Administration
+
+FR8: MIS Reporting and Government Compliance System
+Description: The system shall generate statutory reports for government education data bodies.
+Detailed Requirements:
+• DISE and UDISE data export in prescribed XML format for annual government survey submission
+• Daily attendance register in the format prescribed by the applicable state board of education
+• Teacher deployment report showing subject, class, and period-wise utilisation across the term
+• Student-teacher ratio compliance report for RTE Act minimum standard verification
+• Below-75% student list with parent contact details prepared for regulatory inspection readiness
+• Examination eligibility list generated from attendance-qualified students per statutory minimum
+• Annual attendance summary per student for integration with report card systems
+• Circular and notification log maintained for complete documentary trail during school inspections
+• Infrastructure utilisation report tracks classroom and laboratory usage rates per period
+• Custom MIS query builder allows school management to create ad-hoc reports without developer help
+
+FR9: Analytics and Insights Dashboard
+Description: The system shall provide data-driven insights for school management decision-making.
+Detailed Requirements:
+• Attendance trend charts segmented by class section, subject, and day-of-week for pattern analysis
+• Teacher workload analysis comparing timetabled scheduled periods versus actual periods conducted
+• Subject-wise absence correlation identifies classes with unusually high absence on specific subjects
+• Year-on-year attendance comparison tracks institutional improvement or deterioration trends
+• Chronic absenteeism identification: students with 10 or more absences trigger counsellor review queue
+• Substitute teacher burden report identifies over-utilised substitute teachers for workload equity
+• Timetable efficiency metrics: free period ratio, consecutive period count, and balance score
+• Early warning dashboard lists at-risk students sorted by current attendance percentage
+• Seasonal illness pattern detection helps school prepare for predictable attendance reduction periods
+• Automated monthly insight email to principal summarising key attendance and utilisation metrics
+
+FR10: Exception Handling and Error Management
+Description: The system shall implement robust error handling for all school management operations.
+Detailed Requirements:
+• Name validation rejects non-alphabetic characters with message: 'Name must not contain special characters or numbers'
+• Phone validation enforces 10 digits with message: 'Phone Number must be exactly 10 digits long'
+• Period range validation message: 'Period must be between 1 and 8'
+• Timetable clash exception message: 'Teacher already assigned at this time slot - cannot double-book'
+• Attendance override without reason blocked with message: 'Reason is required for attendance modification'
+• Custom exceptions in com.examly.springapp.exception: InvalidNameException, InvalidPhoneException, TimetableClashException, AttendanceOverrideException
+• Structured logs capture user context, affected record, exception type, and timestamp
+• User-facing messages are clear and actionable without exposing system internals or stack traces
+• Biometric device communication failures handled via offline buffering fallback mode
+• Retry logic for SMS gateway and email service transient delivery failures
+
+FR11: Integration and Hardware Connectivity
+Description: The system shall integrate with biometric devices and external educational systems.
+Detailed Requirements:
+• Biometric device SDK integration supporting fingerprint readers and RFID card tap devices
+• RFID card management tracks card issue, deactivation, loss reporting, and replacement workflow
+• SMS gateway integration for parent absence notifications, OTP delivery, and broadcast messages
+• Google Workspace SSO for teacher and administrator institutional account authentication
+• Export to Excel and PDF for offline report distribution to school management and governors
+• Parent mobile app (Android and iOS) connected to school backend via secured JWT REST API
+• Bell automation integration triggers period start and end bells from timetable schedule
+• Digital notice board integration displays current timetable and school announcements
+• Tally or school ERP fee module integration for attendance-linked fee concession calculation
+• CCTV system integration provides video evidence for disputed attendance cases on request
+
+FR12: Holiday and Academic Calendar Management
+Description: The system shall manage the academic calendar with comprehensive holiday configuration.
+Detailed Requirements:
+• Academic year configuration defines start date, end date, and term break boundaries
+• National and regional holiday calendar loaded from government gazette with bulk CSV import
+• Custom school holidays configured by admin with mandatory reason documentation and approvals
+• Working days calculator automatically excludes all configured holidays from attendance denominators
+• Holiday notification dispatched to all parents and staff 48 hours in advance via SMS and app
+• Exam schedule integration locks attendance marking during formal public examination periods
+• Parent calendar view shows all academic events, PTM dates, holidays, and examination schedules
+• Calendar export to Google Calendar and iCalendar format for personal device synchronisation
+• Year-end calendar archival preserves each academic year's data for longitudinal comparison
+• Substitute coverage not required for holidays - only mandatory for approved staff leave days
+
+FR13: Mobile and Parent Engagement System
+Description: The system shall provide mobile-first experience for parents and teachers.
+Detailed Requirements:
+• Native Android and iOS parent application for attendance viewing, notifications, and school calendar
+• Teacher mobile application for attendance marking using smartphone QR code or barcode scan
+• Offline attendance marking with automatic server synchronisation when connectivity is restored
+• Push notifications deliver real-time absence alerts and school announcements to parent devices
+• In-app messaging between parent and class teacher for absence-related communication
+• Mobile biometric enrolment via smartphone camera for remote face registration where permitted
+• Parent satisfaction survey delivered via app after each academic term for experience feedback
+• Dark mode and accessibility features support users with visual impairment or low vision
+• In-app multilingual support for school communities with diverse language backgrounds
+• App usage analytics track notification open rates and feature adoption for UX improvement
+
+FR14: Data Security and Student Privacy Protection
+Description: The system shall protect sensitive student, staff, and parent data.
+Detailed Requirements:
+• Student personal data encrypted at rest using AES-256 in the database storage layer
+• TLS 1.3 with HSTS headers enforced for all client-server communications
+• Biometric templates stored as irreversible cryptographic hashes - raw fingerprint data never persisted
+• Parent access strictly limited to their own enrolled children - cross-child access prevented at API level
+• Staff attendance records visible only to the individual employee and authorised management
+• Security audit logs retained for 7 years to meet safeguarding and compliance requirements
+• PDPA-aligned deletion procedures for former student data available on formal written request
+• Monthly automated security scans and annual professional external penetration testing
+• All data access events logged with role, user identity, timestamp, and data category accessed
+• Incognito parent mode allows attendance viewing without displaying the full legal student name
+
+FR15: Staff Performance and Workload Analytics
+Description: The system shall provide teacher performance insights to school leadership for appraisal support.
+Detailed Requirements:
+• Teacher punctuality report tracks late arrivals and early departures using biometric timestamp data
+• Period completion rate measures actual teaching periods conducted against timetabled periods
+• Leave utilisation pattern identifies teachers with high casual or sick leave frequency over the year
+• Substitute assignment frequency report identifies teachers who regularly require coverage
+• Workload equity report highlights imbalanced period allocation across teaching staff
+• CPD tracking records staff attendance at continuing professional development training events
+• Teacher retention risk model flags staff with high leave frequency and low engagement indicators
+• Year-end performance summary combines punctuality, leave utilisation, and teaching delivery metrics
+• 360-degree peer feedback module available for annual staff appraisal in larger school environments
+• Automated monthly performance digest emailed to principal for each department's staff overview
+
+FR16: Fee and Attendance Integration
+Description: The system shall integrate attendance data with the school fee management system.
+Detailed Requirements:
+• Attendance-linked fee concession calculation for transport and extra-curricular activity fees
+• Below-minimum attendance triggers automatic concession withdrawal notification to parent and finance
+• Transport fee monthly adjustment based on actual student bus attendance per route
+• Configurable per-day truancy fine for students exceeding defined absence threshold without medical leave
+• Fee concession certificate generated automatically for students with documented medical absence exemption
+• Parent notification includes fee impact details when attendance-linked concession is affected
+• REST API integration with school fee management system for real-time bidirectional updates
+• Bulk monthly concession report exported to the accounts department for salary-linked fee adjustment
+• Attendance-scholarship linkage verifies minimum attendance criterion for scholarship renewal decisions
+• Audit trail tracks all attendance-linked fee adjustment decisions for parent dispute resolution
+
+FR17: Advanced Analytics and Predictive Intelligence
+Description: The system shall provide predictive capabilities for proactive school management.
+Detailed Requirements:
+• Dropout prediction model identifies students at risk of school dropout from attendance and engagement patterns
+• Term-end below-75% forecast projects likely shortfall students for early proactive intervention
+• Teacher absence prediction identifies periods at risk of staff shortage for advance substitute planning
+• Seasonal illness pattern detection prepares school management for predictable attendance reduction periods
+• Exam readiness composite score integrates attendance percentage with academic performance indicators
+• Resource demand forecasting projects classroom and laboratory utilisation for future academic year planning
+• Counsellor workload model estimates daily intervention hours from the current at-risk student count
+• Community event calendar overlay correlates local community events with attendance pattern anomalies
+• Automated monthly insight email to principal summarising attendance highlights and risk indicators
+• Visualisation suite provides interactive attendance heat maps, trend lines, and school-wide dashboards
+
+3.3 Performance Requirements
+• Authentication: Login < 1 second for 95% of requests
+• Record management: Create, read, update, delete < 2 seconds for 90% of requests
+• Search: Results returned < 1.5 seconds for complex multi-field queries
+• Validation: Combined client and server validation < 1 second for 95% of submissions
+• Concurrent users: 500+ simultaneous users without performance degradation
+• Reports: Standard reports generate in < 10 seconds for typical data volumes
+• Notifications: End-to-end delivery within 5 seconds of trigger event
+3.4 Logical Database Requirements
+Core Tables:
+• Attendance Table: id, student_id, date, status, captured_by, recorded_by, modification_reason, modified_at
+• Timetable Table: id, class_section, day, period, subject_id, teacher_id, room_id, effective_from, is_active
+• LeaveApplications Table: id, teacher_id, leave_type, from_date, to_date, reason, status, approved_by, substitute_teacher_id
+• BiometricDevices Table: id, device_name, location, device_type, last_sync, battery_level, status
+3.5 Design Constraints
+• Spring Security + JWT on all protected endpoints
+• React with protected routes and mobile-responsive design
+• JPA transactions for concurrent data integrity
+• All changes logged with user identity and timestamp
+• Name: alphabetic only; Phone: exactly 10 digits
+• RBAC enforced at both React route and Spring Boot API level
+3.6 Software System Attributes
+3.6.1 Reliability
+• 99.9% uptime with planned maintenance communicated 48 hours ahead
+• Graceful non-sensitive error messages for all system failures
+• Multi-layer data integrity validation at client, API, service, and database levels
+• Automatic failover for critical school attendance and timetable operations within 60 seconds
+• Daily encrypted backups with quarterly restoration testing
+3.6.2 Availability
+• 24/7 availability with maintenance outside peak operational hours
+• Load balancing across minimum two application server instances
+• Geographic data replication to secondary data centre for disaster recovery
+• Real-time health monitoring with automated on-call escalation
+• Horizontal auto-scaling for peak load periods
+3.6.3 Security
+• Authentication: JWT HS256 with role-specific session duration configuration
+• Authorisation: Role-based access control at API service layer for every endpoint
+• Data Protection: AES-256 at rest and TLS 1.3 in transit for all sensitive data
+• Input Validation: Server-side sanitisation against injection and XSS attacks
+• Audit Trail: Immutable logging of all data access and modification events
+• Compliance: Regulatory standards verified and documented at every major release
+3.6.4 Maintainability
+• Layered architecture: Controller, Service, Repository, Domain Model layers
+• Minimum 85% unit and integration test coverage measured in CI pipeline
+• Swagger/OpenAPI 3.0 documentation with examples for every endpoint
+• Git feature branch workflow with mandatory peer code review
+• Spring Boot profiles with encrypted secret management
+3.6.5 Portability
+• Docker + Docker Compose for consistent local and production deployments
+• Spring Data JPA: MySQL 8.0+ and PostgreSQL 14+ without code changes
+• Cloud manifests: AWS ECS, Azure AKS, GCP GKE
+• Spring Boot profiles: dev, test, staging, production
+• Cross-browser: Chrome 100+, Firefox 100+, Edge 100+, Safari 15+
+3.7 Other Requirements
+• Testing: Backend 85% JUnit 5 and Mockito; Frontend 75% React Testing Library
+• Security Testing: Quarterly OWASP ZAP + annual professional penetration testing
+• Performance Testing: Monthly JMeter load tests before each major release
+• Documentation: API reference, deployment runbook, user manuals each release
+• Compliance: Education regulatory standards verified at every major release
+• Accessibility: WCAG 2.1 Level AA for all user-facing interfaces
+
+
+4. Appendices
+
+Appendix A: Role-Based Permission Matrix
+
+(? = give the access to that )
+
+View School Info - Functionality
+?  - Guest
+? - Student 
+?  - Teacher
+? - Parent
+?  - Class Teacher
+? - Principal
+? - Admin
+View Own Timetable - Functionality
+- - Guest
+? - Student
+? - Teacher
+- - Parent
+? - Class Teacher
+? - Principal
+? - Admin
+View Own Attendance - Functionality
+- - Guest
+? - Student
+? - Teacher
+L - Parent
+? - Class Teacher
+? - Principal
+? - Admin
+Mark Class Attendance - Functionality
+- - Guest
+- - Student
+? - Teacher
+- - Parent
+? - Class Teacher
+? - Principal
+? - Admin
+Override Attendance- Functionality
+- - Guest
+- - Student
+- - Teacher
+- - Parent
+? - Class Teacher
+? - Principal
+? - Admin
+Apply for Leave - Functionality
+- - Guest
+- - Student
+? - Teacher
+- - Parent
+? - Class Teacher
+? - Principal
+? - Admin
+Approve Leave- Functionality
+- - Guest
+- - Student
+- - Teacher
+- - Parent
+L  - Class Teacher
+? - Principal
+? - Admin
+Generate Timetable - Functionality
+- - Guest
+- - Student
+- - Teacher
+- - Parent
+- - Class Teacher
+L - Principal
+? - Admin
+Access Parent Portal- Functionality
+- - Guest
+- - Student
+- - Teacher
+? - Parent
+- - Class Teacher
+- - Principal
+? - Admin
+Generate MIS Reports- Functionality
+- - Guest
+- - Student
+- - Teacher
+- - Parent
+L - Class Teacher
+? - Principal
+? - Admin
+Manage Users- Functionality
+- - Guest
+- - Student
+- - Teacher
+- - Parent
+- - Class Teacher
+- - Principal
+? - Admin
+
+
+
+
+
+Appendix B: Database Schema Details
+Attendance Table:
+
+• id (PRIMARY KEY, AUTO_INCREMENT)
+• student_id (FOREIGN KEY ? Students.id, NOT NULL)
+• date (DATE, NOT NULL)
+• status (ENUM: PRESENT, ABSENT, LATE, EXCUSED, NOT NULL)
+• captured_by (ENUM: BIOMETRIC, MANUAL)
+• recorded_by (FOREIGN KEY ? Users.id)
+• modification_reason (TEXT)
+• modified_at (TIMESTAMP)
+
+Timetable Table:
+
+• id (PRIMARY KEY, AUTO_INCREMENT)
+• class_section (VARCHAR(20), NOT NULL)
+• day (ENUM: MON, TUE, WED, THU, FRI, SAT, NOT NULL)
+• period (INT, NOT NULL, CHECK period BETWEEN 1 AND 8)
+• subject_id (FOREIGN KEY ? Subjects.id)
+• teacher_id (FOREIGN KEY ? Users.id)
+• room_id (FOREIGN KEY ? Rooms.id)
+• effective_from (DATE)
+• is_active (BOOLEAN DEFAULT TRUE)
+
+LeaveApplications Table:
+
+• id (PRIMARY KEY, AUTO_INCREMENT)
+• teacher_id (FOREIGN KEY ? Users.id)
+• leave_type (ENUM: CL, SL, PL, COMP_OFF, ON_DUTY)
+• from_date (DATE, NOT NULL)
+• to_date (DATE, NOT NULL)
+• reason (TEXT, NOT NULL)
+• status (ENUM: PENDING, APPROVED, REJECTED)
+• approved_by (FOREIGN KEY ? Users.id)
+• substitute_teacher_id (FOREIGN KEY ? Users.id)
+
+BiometricDevices Table:
+
+• id (PRIMARY KEY, AUTO_INCREMENT)
+• device_name (VARCHAR(100))
+• location (VARCHAR(100))
+• device_type (ENUM: FINGERPRINT, RFID, FACE)
+• last_sync (TIMESTAMP)
+• battery_level (INT)
+• status (ENUM: ONLINE, OFFLINE, MAINTENANCE)
+
+Appendix C: Validation Rules Summary
+Field
+Validation Rules
+Error Messages
+Name
+Required, alphabetic characters and spaces only, 2-100 characters
+"Name is required" / "Name must not contain numbers or special characters"
+Phone Number
+Required, exactly 10 consecutive numeric digits
+"Phone Number is required" / "Phone Number must be exactly 10 digits long"
+Email
+Required, valid email format, unique per account
+"Please enter a valid email address" / "This email is already registered"
+Password
+Minimum 8 characters with uppercase, lowercase, digit, and special character
+"Password must meet security requirements"
+Leave Days
+Positive integer
+"Leave days must be a positive number"
+Period Number
+Integer between 1 and 8
+"Period must be between 1 and 8"
+Appendix D: Security Implementation Details
+JWT Configuration:
+• Token Expiration: 8 hours for regular users, 12 hours for staff, 24 hours for admins
+• Refresh Token: 30-day validity with automatic rotation on each use
+• Algorithm: HS256 with minimum 256-bit secret key stored as environment variable
+• Secret Key: Never hardcoded in source code - loaded from secure environment config
+• Token Blacklisting: Implemented for logout, password change, and security breaches
+• Token Claims: Include userId, role, email, issuedAt, and expiration timestamp
+
+Password Policy:
+• Minimum 8 characters with uppercase, lowercase, digit, and special character
+• Cannot match last 5 passwords; expires 90 days staff / 180 days users
+• Lockout 15 minutes after 5 consecutive failed login attempts
+• Secure password reset via email OTP with 15-minute validity window
+• Password strength indicator displayed in real time during registration
+
+Data Security:
+• Sensitive school attendance and timetable data encrypted at rest using AES-256
+• All communications use HTTPS with TLS 1.3 and HSTS headers
+• Server-side input sanitisation preventing SQL injection and XSS
+• Role-scoped data access controls enforced at service layer
+• Tamper-evident encrypted audit logs for all security events
+
+Rate Limiting:
+• Login: maximum 5 attempts per 15-minute window per IP address
+• Registration: maximum 3 new accounts per day per IP
+• Search: maximum 1,000 queries per hour per authenticated user
+• Data writes: maximum 100 operations per hour per user
+• Password reset: maximum 3 emails per hour per address
+
+Appendix E: Exception Handling Classes
+The following custom exception classes shall be implemented in com.examly.springapp.exception:
+InvalidNameException
+Thrown when a school attendance and timetable name field contains non-alphabetic characters or digits.
+• Extends: RuntimeException
+• Trigger: Non-alphabetic characters in name field
+• HTTP Status: 400 Bad Request
+
+InvalidPhoneException
+Thrown when a phone number is not exactly 10 consecutive digits.
+• Extends: RuntimeException
+• Trigger: Phone not exactly 10 digits
+• HTTP Status: 400 Bad Request
+
+DuplicateStudentException
+Thrown when a school attendance and timetable record with the same unique identifier already exists.
+• Extends: RuntimeException
+• Trigger: Duplicate unique identifier on create
+• HTTP Status: 409 Conflict
+
+UnauthorisedAccessException
+Thrown when a user accesses a resource outside their assigned role.
+• Extends: RuntimeException
+• Trigger: API call beyond user role permissions
+• HTTP Status: 403 Forbidden
+
+ResourceNotFoundException
+Thrown when a school attendance and timetable record cannot be found by the provided ID.
+• Extends: RuntimeException
+• Trigger: GET/PUT/DELETE with non-existent ID
+• HTTP Status: 404 Not Found
+
+Appendix F: Business Rules and Constraints
+Attendance Rules:
+• Attendance must be marked daily for every scheduled class period in the timetable
+• Biometric capture is the primary method; manual override requires class teacher role and mandatory reason
+• Below-75% attendance triggers formal parent notification and academic committee review
+• Post-modification attendance changes are logged with reason, modifier identity, and timestamp
+• Attendance data is frozen 3 days after final exam completion for the academic year
+
+Timetable Rules:
+• No teacher may be assigned to two simultaneous classes - clash detection is mandatory and enforced
+• Timetables are version-controlled; all previous versions remain accessible for historical comparison
+• Lab periods must be scheduled as double periods in the second half of the school day
+• Each teacher must have at least one free period per day for preparation and administrative work
+• Timetable changes during the academic term require principal approval and audit documentation
+
+Leave Rules:
+• Leave applications must be submitted at least 24 hours in advance except for genuine emergencies
+• A substitute teacher must be assigned and confirmed before leave can be formally approved
+• Casual leave cannot exceed 12 days per academic year per staff member under school policy
+• Leave encashment for unused earned leave is calculated at year-end for eligible staff
+• No leave is approved during examination periods without explicit principal override and documentation
+
+Appendix G: Future Enhancement Roadmap
+Phase 2 Features:
+• Native iOS and Android apps with offline school attendance and timetable capability
+• Advanced analytics with machine learning trend forecasting
+• Third-party platform integration via REST and webhook APIs
+• Automated recommendation algorithms reducing manual work
+• Multi-language support for diverse user populations
+
+Phase 3 Features:
+• AI for automated pre-screening and intelligent workflow routing
+• Predictive analytics for outcome forecasting
+• Blockchain-based immutable record management
+• Real-time collaborative workspaces with co-editing
+
+Phase 4 Features:
+• Continuous ML retraining pipelines from production data
+• Self-service BI with drag-and-drop report builder
+• AI-assisted data extraction reducing manual entry by 80%
+• Open partner API marketplace for third-party extensions
+
+Appendix H: API Endpoint Summary
+Attendance Management:
+• POST /api/attendance - Submit class attendance records
+• GET /api/attendance/class/{id}/date/{date} - Class attendance for a date
+• GET /api/attendance/student/{id} - Student full attendance history
+• PUT /api/attendance/{id}/override - Override attendance with reason
+• GET /api/attendance/below75 - List students below 75% attendance
+
+Timetable Management:
+• GET /api/timetable/class/{id} - Class timetable grid
+• GET /api/timetable/teacher/{id} - Teacher personal timetable
+• POST /api/timetable/generate - Trigger automated timetable generation
+• PUT /api/timetable/{id} - Update a specific timetable slot
+• GET /api/timetable/clashes - Detect and list all scheduling conflicts
+
+Leave Management:
+• POST /api/leave - Submit leave application
+• GET /api/leave/pending - Pending approvals for principal
+• PUT /api/leave/{id}/approve - Approve leave and assign substitute
+• PUT /api/leave/{id}/reject - Reject leave with documented reason
+• GET /api/leave/balance/{teacherId} - Teacher leave balance by type
+
+User Management:
+• POST /api/auth/register - Register new user account
+• POST /api/auth/login - Authenticate and receive JWT token
+• POST /api/auth/logout - Invalidate current JWT token
+• GET /api/users/profile - Get current user profile
+
+Appendix I: Component and Navigation Structure
+React Components:
+App.jsx:
+• React Router DOM v6 with nested and protected route support
+• Routes: "/" (Home), "/login" (Login), "/register" (Register), "/dashboard" (Dashboard), "/timetable" (TimetableView), "/attendance" (AttendanceDashboard)
+• NavBar and Footer in root layout for all pages
+• ProtectedRoute redirects unauthenticated users to login
+• Global ErrorBoundary for unhandled runtime exceptions
+
+
+NavBar.jsx:
+• Application title: "School Timetable and Attendance Management System"
+• Navigation links: "Home" (/), "Login" (/login), "Register" (/register), "Dashboard" (/dashboard), "Timetable" (/timetable), "Attendance" (/attendance)
+• Logged-in user name and role from JWT token in AuthContext
+• Logout clears JWT from localStorage and redirects to login
+• CSS classes: nav-link, nav-active, nav-brand
+
+Login.jsx:
+• Email/username and password with show/hide toggle
+• Submit "Login" ? POST /api/auth/login
+• JWT stored in localStorage; role saved in AuthContext on success
+• Redirects to role-specific dashboard from JWT role claim
+• Error: "Invalid credentials. Please check your email and password."
+
+Register.jsx:
+• Multi-step form: name, email, phone, role, domain-specific fields
+• Name: alphabetic + spaces only; Phone: exactly 10 digits
+• Email uniqueness verified via debounced API call
+• Submit "Register" ? POST /api/auth/register
+• Success: "Registration successful! Please verify your email."
+
+Dashboard.jsx:
+• Role-aware cards, panels, and data tables per authenticated role
+• KPI summary cards for most relevant metrics per role
+• Recent activity feed with links to detail pages
+• Quick-action buttons for three most-used operations
+• Responsive CSS grid: single-column mobile, three-column desktop
+
+Footer.jsx:
+• "(c) 2024 School Timetable and Attendance Management System. All rights reserved."
+• Rendered via App.jsx layout - not imported individually
+• Links to privacy policy, terms of service, and support
+
+
